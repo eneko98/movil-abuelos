@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
 import android.os.UserManager;
+import android.provider.Settings;
 import android.util.Log;
 
 /**
@@ -115,7 +116,17 @@ public final class AbueloDeviceAdminReceiver extends DeviceAdminReceiver {
     @Override
     public void onEnabled(Context context, Intent intent) {
         super.onEnabled(context, intent);
-        applyPoliciesIfOwner(context);
+        applyPoliciesAsync(context);
+    }
+
+    /**
+     * Applying ~40 DevicePolicyManager calls can take several seconds on low-end phones.
+     * Running them in the receiver/service main thread triggers an ANR (ColorOS kills the
+     * launcher while the policy loop is still running), so always use a worker thread.
+     */
+    public static void applyPoliciesAsync(Context c) {
+        final Context app = c.getApplicationContext();
+        new Thread(() -> applyPoliciesIfOwner(app), "abuelo-device-policies").start();
     }
 
     /** Applies all Device Owner protections silently if we own the device; no-op otherwise. */
@@ -154,6 +165,21 @@ public final class AbueloDeviceAdminReceiver extends DeviceAdminReceiver {
             }
             try {
                 dpm.setTimeZone(admin, "Europe/Madrid");
+            } catch (RuntimeException ignored) {}
+
+            // 4b. Display/fluidity settings without needing WRITE_SETTINGS for the adb shell.
+            // OPPO revokes WRITE_SETTINGS from the shell as soon as Device Owner is active, so
+            // the provisioning script cannot apply these; the Device Owner API can.
+            try {
+                dpm.setSystemSetting(admin, Settings.System.SCREEN_OFF_TIMEOUT, "120000");
+                dpm.setSystemSetting(admin, Settings.System.SCREEN_BRIGHTNESS_MODE, "0");
+                dpm.setSystemSetting(admin, Settings.System.SCREEN_BRIGHTNESS, "185");
+            } catch (RuntimeException ignored) {}
+            try {
+                dpm.setGlobalSetting(admin, Settings.Global.WINDOW_ANIMATION_SCALE, "0.5");
+                dpm.setGlobalSetting(admin, Settings.Global.TRANSITION_ANIMATION_SCALE, "0.5");
+                dpm.setGlobalSetting(admin, Settings.Global.ANIMATOR_DURATION_SCALE, "0.5");
+                dpm.setGlobalSetting(admin, Settings.Global.AIRPLANE_MODE_RADIOS, "bluetooth,uwb,wimax");
             } catch (RuntimeException ignored) {}
 
             // 5. Force GPS Location ON for family safety & automatic Church/Mass geofence

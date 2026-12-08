@@ -15,7 +15,7 @@ set -euo pipefail
 export PATH="$(brew --prefix 2>/dev/null || echo /opt/homebrew)/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APK="$ROOT/android/abueloos.apk"
+APK="${ABUELOOS_APK:-$ROOT/android/abueloos.apk}"
 PKG="org.abueloos.os"
 ADMIN="$PKG/.AbueloDeviceAdminReceiver"
 

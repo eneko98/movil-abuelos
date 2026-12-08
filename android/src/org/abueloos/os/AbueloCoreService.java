@@ -148,7 +148,7 @@ public final class AbueloCoreService extends Service {
     public void onCreate() {
         super.onCreate();
         startInForeground();
-        AbueloDeviceAdminReceiver.applyPoliciesIfOwner(this);
+        AbueloDeviceAdminReceiver.applyPoliciesAsync(this);
 
         IntentFilter f = new IntentFilter();
         f.addAction("android.media.VOLUME_CHANGED_ACTION");

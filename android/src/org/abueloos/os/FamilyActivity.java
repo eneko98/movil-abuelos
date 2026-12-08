@@ -104,6 +104,11 @@ public class FamilyActivity extends Activity {
             toast("Perfil configurado para Abuela Pilar");
             render();
         });
+        addBtn(col, "👵 Abuela Ines", () -> {
+            AbueloStore.setElderProfile(this, "ines", "Ines", "");
+            toast("Perfil configurado para Abuela Ines");
+            render();
+        });
 
         // Without the cloud app there was no way to set the three faces. This local editor
         // writes the same contacts_json that the cloud sync uses, so it works offline.
