@@ -67,7 +67,9 @@ ABUELOOS_APK=$PWD/android/abueloos-testkey.apk bash scripts/provision_phone.sh
       de notificaciones no baja.
 - [x] Chrome, YouTube, Facebook, WhatsApp y Galería abren desde sus botones dentro del
       kiosco, y el botón Inicio vuelve a AbueloOS.
-- [x] Tras reiniciar, AbueloOS arranca solo y sigue siendo el lanzador.
+- [x] Tras reiniciar, AbueloOS arranca solo y el kiosco se reactiva (con reintentos si
+      ColorOS tarda en aplicar la lista de paquetes permitidos).
+- [x] Wi-Fi conectado y hora sincronizada; ADB reautorizado tras el reinicio.
 - [x] Contacto 1 configurado como Eneko (695551819) y perfil “Ines”.
 - [ ] Las caras 2 y 3 siguen sin número: se configuran desde el panel familiar.
 - [ ] WhatsApp y Facebook piden iniciar sesión de nuevo tras el reset.

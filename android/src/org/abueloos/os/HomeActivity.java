@@ -208,6 +208,7 @@ public class HomeActivity extends Activity {
     }
 
     private void syncKioskLockState() {
+        handler.removeCallbacks(ensureLocked);
         KeyguardManager km = getSystemService(KeyguardManager.class);
         if (AbueloStore.isMaintenanceModeActive(this) && km != null && km.isKeyguardLocked()) {
             // If screen locked while maintenance was open, auto-relock so elder never hits PIN screen.
@@ -229,12 +230,16 @@ public class HomeActivity extends Activity {
                 } catch (RuntimeException ignored) {}
             }
         } else {
-            if (state == ActivityManager.LOCK_TASK_MODE_NONE) {
+            boolean alreadyLocked = state == ActivityManager.LOCK_TASK_MODE_LOCKED;
+            if (!alreadyLocked) {
                 try {
                     startLockTask();
                 } catch (RuntimeException e) {
                     Log.w(TAG, "startLockTask deferred", e);
                 }
+                // Right after boot the policy worker may still be setting the allowlist,
+                // so the first startLockTask() can fail. Retry until the kiosk is locked.
+                handler.postDelayed(ensureLocked, 1500L);
             }
         }
     }
