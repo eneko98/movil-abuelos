@@ -1,6 +1,7 @@
 package org.abueloos.os;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.ActivityManager;
 import android.app.KeyguardManager;
 import android.content.ActivityNotFoundException;
@@ -11,9 +12,11 @@ import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.InputType;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.WindowInsets;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -102,6 +105,19 @@ public class FamilyActivity extends Activity {
             render();
         });
 
+        // Without the cloud app there was no way to set the three faces. This local editor
+        // writes the same contacts_json that the cloud sync uses, so it works offline.
+        col.addView(sectionHeader("1b. Caras de llamada rápida:"));
+        List<AbueloStore.ContactItem> speedContacts = AbueloStore.contacts(this);
+        for (int i = 0; i < 3; i++) {
+            final int slot = i;
+            AbueloStore.ContactItem contact = i < speedContacts.size() ? speedContacts.get(i) : null;
+            String name = contact == null ? "" : contact.name;
+            String phone = contact == null || contact.phone.isEmpty() ? "sin número" : contact.phone;
+            addBtn(col, "Cara " + (i + 1) + ": " + name + " · " + phone,
+                    () -> editContact(slot));
+        }
+
         // Modular screen toggles & Default Dialer role
         col.addView(sectionHeader("2. Funciones y Permisos Clave:"));
         addBtn(col, "📞 Activar Abuelo como Teléfono Principal (Pantalla XXL)", () -> {
@@ -114,14 +130,46 @@ public class FamilyActivity extends Activity {
         });
 
         boolean bankOn = AbueloStore.isTileEnabled(this, "bank", false);
-        addBtn(col, (bankOn ? "✅ " : "⬜ ") + "Mostrar botón MI BANCO en inicio", () -> {
+        addBtn(col, (bankOn ? "✅ " : "⬜ ") + "Mostrar botón MI BANCO en MÁS APPS", () -> {
             AbueloStore.setTileEnabled(this, "bank", !bankOn);
             render();
         });
 
         boolean radioOn = AbueloStore.isTileEnabled(this, "radio", true);
-        addBtn(col, (radioOn ? "✅ " : "⬜ ") + "Mostrar botón RADIO en inicio", () -> {
+        addBtn(col, (radioOn ? "✅ " : "⬜ ") + "Mostrar botón RADIO en MÁS APPS", () -> {
             AbueloStore.setTileEnabled(this, "radio", !radioOn);
+            render();
+        });
+
+        // Everyday apps: on by default when installed, but the family can hide any of them.
+        boolean chromeOn = AbueloStore.isTileEnabled(this, "chrome", Tile.isInstalled(this, Tile.CHROME));
+        addBtn(col, (chromeOn ? "✅ " : "⬜ ") + "Mostrar CHROME en MÁS APPS", () -> {
+            AbueloStore.setTileEnabled(this, "chrome", !chromeOn);
+            render();
+        });
+
+        boolean youtubeOn = AbueloStore.isTileEnabled(this, "youtube", Tile.isInstalled(this, Tile.YOUTUBE));
+        addBtn(col, (youtubeOn ? "✅ " : "⬜ ") + "Mostrar YOUTUBE en MÁS APPS", () -> {
+            AbueloStore.setTileEnabled(this, "youtube", !youtubeOn);
+            render();
+        });
+
+        boolean facebookOn = AbueloStore.isTileEnabled(this, "facebook", Tile.isInstalled(this, Tile.FACEBOOK));
+        addBtn(col, (facebookOn ? "✅ " : "⬜ ") + "Mostrar FACEBOOK en MÁS APPS", () -> {
+            AbueloStore.setTileEnabled(this, "facebook", !facebookOn);
+            render();
+        });
+
+        boolean galleryOn = AbueloStore.isTileEnabled(this, "gallery",
+                Tile.isInstalled(this, Tile.GALLERY_COLOROS) || Tile.isInstalled(this, Tile.GALLERY_GOOGLE));
+        addBtn(col, (galleryOn ? "✅ " : "⬜ ") + "Mostrar GALERÍA en inicio", () -> {
+            AbueloStore.setTileEnabled(this, "gallery", !galleryOn);
+            render();
+        });
+
+        boolean whatsappOn = AbueloStore.isTileEnabled(this, "whatsapp", Tile.isInstalled(this, Tile.WHATSAPP));
+        addBtn(col, (whatsappOn ? "✅ " : "⬜ ") + "Mostrar WHATSAPP en inicio", () -> {
+            AbueloStore.setTileEnabled(this, "whatsapp", !whatsappOn);
             render();
         });
 
@@ -179,6 +227,55 @@ public class FamilyActivity extends Activity {
         }
         setContentView(scroll);
         Ui.darkSystemBarIcons(this);
+    }
+
+    private void editContact(int slot) {
+        List<AbueloStore.ContactItem> contacts = new ArrayList<>(AbueloStore.contacts(this));
+        while (contacts.size() <= slot) {
+            int color = new int[]{0xFF1D4ED8, 0xFF047857, 0xFFB45309, 0xFFBE123C, 0xFF6D28D9}[contacts.size() % 5];
+            contacts.add(new AbueloStore.ContactItem(java.util.UUID.randomUUID().toString(),
+                    "Familiar " + (contacts.size() + 1), "Familia", "", "", color, true, false));
+        }
+        AbueloStore.ContactItem cur = contacts.get(slot);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Ui.dp(this, 18);
+        box.setPadding(pad, pad, pad, 0);
+
+        EditText name = new EditText(this);
+        name.setHint("Nombre (p. ej. Eneko)");
+        name.setSingleLine(true);
+        name.setText(cur.name.startsWith("Hijos") || cur.name.startsWith("Nietos")
+                || cur.name.startsWith("Casa") || cur.name.startsWith("Familiar ")
+                ? "" : cur.name);
+        box.addView(name);
+
+        EditText phone = new EditText(this);
+        phone.setHint("Teléfono");
+        phone.setSingleLine(true);
+        phone.setInputType(InputType.TYPE_CLASS_PHONE);
+        phone.setText(cur.phone);
+        box.addView(phone);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Cara " + (slot + 1))
+                .setView(box)
+                .setPositiveButton("Guardar", (dialog, which) -> {
+                    String newName = name.getText().toString().trim();
+                    String newPhone = phone.getText().toString().trim();
+                    if (newName.isEmpty()) newName = "Familiar " + (slot + 1);
+                    AbueloStore.ContactItem updated = new AbueloStore.ContactItem(
+                            cur.id, newName, cur.relation, newPhone, cur.photoPath,
+                            cur.colorHex, true, cur.autoAnswer);
+                    contacts.set(slot, updated);
+                    AbueloStore.saveContacts(this, contacts);
+                    AbueloStore.setPendingUpload(this, "elder_contacts", updated.id, true);
+                    toast("Cara " + (slot + 1) + " guardada");
+                    render();
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
     private TextView sectionHeader(String title) {

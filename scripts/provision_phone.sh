@@ -53,6 +53,18 @@ else
   echo "==> 2b. (Opcional) Sin WhatsApp: deja el APK en vendor/WhatsApp.apk para instalarlo."
 fi
 
+# Facebook is a user app on some phones (it disappears after a factory reset). If it was
+# backed up as split APKs, install it again before Device Owner blocks unknown sources.
+FACEBOOK_DIR="${FACEBOOK_DIR:-$ROOT/vendor/facebook}"
+if adb shell pm path com.facebook.katana >/dev/null 2>&1; then
+  echo "==> 2c. Facebook ya está instalado."
+elif [ -d "$FACEBOOK_DIR" ] && ls "$FACEBOOK_DIR"/*.apk >/dev/null 2>&1; then
+  echo "==> 2c. Restaurando Facebook desde $FACEBOOK_DIR..."
+  adb install-multiple -r "$FACEBOOK_DIR"/*.apk || echo "    ⚠️  No se pudo instalar Facebook."
+else
+  echo "==> 2c. (Opcional) Sin Facebook: guarda sus APK en vendor/facebook/ para restaurarlo."
+fi
+
 echo "==> 3. Activando modo Device Owner oficial (conservando Bootloader cerrado y Play Integrity)..."
 if adb shell dumpsys device_policy | grep -q "$PKG"; then
   echo "    Device Owner ya estaba activo para $PKG ✓"
@@ -68,6 +80,8 @@ echo "==> 5. Asignando Abuelo como Pantalla de Inicio y Teléfono Principal XXL 
 adb shell cmd role add-role-holder --user 0 android.app.role.HOME "$PKG" 0 >/dev/null 2>&1 || true
 adb shell cmd role add-role-holder --user 0 android.app.role.DIALER "$PKG" 0 >/dev/null 2>&1 || true
 adb shell cmd role add-role-holder --user 0 android.app.role.CALL_SCREENING "$PKG" 0 >/dev/null 2>&1 || true
+# Chrome as the default browser so opening it never shows the "choose an app" / role prompt.
+adb shell cmd role add-role-holder --user 0 android.app.role.BROWSER com.android.chrome 0 >/dev/null 2>&1 || true
 
 echo "==> 6. Permisos especiales (Brillo mínimo, No Molestar, Exención de batería y Alarmas exactas)..."
 adb shell appops set "$PKG" WRITE_SETTINGS allow >/dev/null 2>&1 || true

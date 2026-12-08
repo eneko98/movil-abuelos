@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Four rounded squares: the familiar "more apps" grid, drawn in the AbueloOS slate ink. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M14,14 L42,14 Q46,14 46,18 L46,42 Q46,46 42,46 L18,46 Q14,46 14,42 Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M54,14 L78,14 Q82,14 82,18 L82,42 Q82,46 78,46 L58,46 Q54,46 54,42 Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M14,54 L38,54 Q42,54 42,58 L42,78 Q42,82 38,82 L18,82 Q14,82 14,78 Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M54,54 L78,54 Q82,54 82,58 L82,78 Q82,82 78,82 L58,82 Q54,82 54,78 Z" />
+</vector>

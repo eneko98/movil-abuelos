@@ -309,8 +309,47 @@ public class HomeActivity extends Activity {
             lp.setMargins(gap, gap, gap, gap);
             row.addView(tv, lp);
         }
+        // Keep the last row balanced when the number of tiles is odd:
+        // an invisible spacer occupies the empty half instead of stretching a lone tile.
+        if (row != null && row.getChildCount() == 1) {
+            View spacer = new View(this);
+            LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+            sp.setMargins(gap, gap, gap, gap);
+            row.addView(spacer, sp);
+        }
         dynamicArea.addView(grid, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        // AYUDA stays outside the grid, full width: it is always visible and never shrinks
+        // the six big keys, even when optional tiles (bank, etc.) are enabled.
+        int sosGap = Ui.dp(this, 6);
+        LinearLayout.LayoutParams sosLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        sosLp.setMargins(sosGap, sosGap, sosGap, sosGap);
+        dynamicArea.addView(buildSosBar(), sosLp);
+    }
+
+    private TextView buildSosBar() {
+        TextView b = Ui.text(this, "🆘  AYUDA · LLAMAR A LA FAMILIA", 22,
+                R.color.on_danger, Ui.WEIGHT_HEAVY);
+        b.setGravity(Gravity.CENTER);
+        b.setMaxLines(1);
+        b.setAutoSizeTextTypeUniformWithConfiguration(
+                15, 22, 1, TypedValue.COMPLEX_UNIT_SP);
+        int p = Ui.dp(this, 14);
+        b.setPadding(p, p, p, p);
+        Ui.styleColoredCard(b, R.color.danger, R.color.danger_dark, 20f, this::callFirstFamily);
+        return b;
+    }
+
+    private void callFirstFamily() {
+        List<AbueloStore.ContactItem> list = AbueloStore.contacts(this);
+        if (!list.isEmpty() && !list.get(0).phone.isEmpty()) {
+            TelecomHelper.placeDirectCall(this, list.get(0).phone);
+        } else {
+            startActivity(new Intent(this, DialerActivity.class));
+        }
     }
 
     private LinearLayout buildSpeedDialCard(AbueloStore.ContactItem c, int num) {
@@ -418,14 +457,9 @@ public class HomeActivity extends Activity {
         long now = SystemClock.elapsedRealtime();
         if (now - lastLaunchAt < LAUNCH_DEBOUNCE_MS) return;
 
-        // SOS Family Urgency tile: calls #1 family contact immediately
+        // SOS Family Urgency: calls #1 family contact immediately
         if ("sos".equals(tile.key)) {
-            List<AbueloStore.ContactItem> list = AbueloStore.contacts(this);
-            if (!list.isEmpty() && !list.get(0).phone.isEmpty()) {
-                TelecomHelper.placeDirectCall(this, list.get(0).phone);
-            } else {
-                startActivity(new Intent(this, DialerActivity.class));
-            }
+            callFirstFamily();
             return;
         }
 

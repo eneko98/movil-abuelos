@@ -170,6 +170,14 @@
             android:excludeFromRecents="true"
             android:screenOrientation="portrait" />
 
+        <!-- 7b. Second zero-scroll screen with Chrome, YouTube, Facebook, radio and bank -->
+        <activity
+            android:name=".MoreAppsActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:excludeFromRecents="true"
+            android:screenOrientation="portrait" />
+
         <!-- 8. Hidden Family Admin & Diagnostics Panel -->
         <activity
             android:name=".FamilyActivity"
