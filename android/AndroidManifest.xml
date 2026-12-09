@@ -70,6 +70,24 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!-- Android 11+ package visibility: let us resolve the contacts list and camera. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="vnd.android.cursor.dir/contact" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="vnd.android.cursor.dir/contacts" />
+        </intent>
+        <package android:name="com.android.contacts" />
+        <package android:name="com.coloros.contacts" />
+        <package android:name="com.oppo.contacts" />
+        <package android:name="com.google.android.contacts" />
+        <package android:name="com.oppo.camera" />
+        <package android:name="com.coloros.camera" />
+        <package android:name="com.android.camera" />
+        <package android:name="com.android.camera2" />
+        <package android:name="com.google.android.GoogleCamera" />
     </queries>
 
     <application
