@@ -11,6 +11,9 @@ como *Device Owner*, lanzador y teléfono predeterminados.
 - **CONTACTOS** abre directamente la pestaña de contactos del teléfono, no el marcador
   (así no pregunta si quieres cambiar de app de llamada).
 - **CÁMARA** abre la cámara normal del móvil, no la cámara simplificada de AbueloOS.
+- El teclado ya **no dice los números en voz alta** al marcarlos.
+- Los **botones de volumen** y el deslizador funcionan normalmente; ya no se fuerza el
+  volumen al máximo cada 30 segundos.
 - Se quitó el botón **FOTOS** (visor propio) y el botón **RADIO**; se usa la galería normal.
   También se desactivó el salvapantallas automático de fotos al cargar.
 - **AYUDA** es una barra roja fija a pantalla completa; siempre llama al primer contacto.
@@ -77,6 +80,7 @@ ABUELOOS_APK=$PWD/android/abueloos-testkey.apk bash scripts/provision_phone.sh
 - [x] Chrome, YouTube, Facebook, WhatsApp, Contactos, Cámara y Galería abren desde sus
       botones dentro del kiosco, y el botón Inicio vuelve a AbueloOS.
 - [x] Cámara abre la app normal del sistema y Contactos abre la pestaña de contactos.
+- [x] El teclado marca sin voz y el volumen baja y se queda bajo (probado 35 s después).
 - [x] Tras reiniciar, AbueloOS arranca solo y el kiosco se reactiva (con reintentos si
       ColorOS tarda en aplicar la lista de paquetes permitidos).
 - [x] Wi-Fi conectado y hora sincronizada; ADB reautorizado tras el reinicio.
@@ -85,6 +89,9 @@ ABUELOOS_APK=$PWD/android/abueloos-testkey.apk bash scripts/provision_phone.sh
 - [ ] Confirmar con la familia si el número de Fausto es el móvil o el fijo.
 - [ ] Las caras ya están puestas; solo falta confirmar el número de Fausto.
 - [ ] WhatsApp y Facebook piden iniciar sesión de nuevo tras el reset.
+- [ ] YouTube del móvil viejo es la versión de sistema 14.49.51 (2021) y pide actualizar.
+      Se deja para el móvil nuevo: actualizarlo antes de aprovisionar o desde Play Store
+      en el panel familiar, con cuenta Google.
 - [ ] La nube familiar (Supabase) no se ha configurado; el móvil funciona sin ella.
 - [ ] La hora se ajustó por ADB y con Wi-Fi; sin red, el reloj no se sincroniza solo.
 

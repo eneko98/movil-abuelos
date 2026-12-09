@@ -47,16 +47,6 @@ public final class AbueloCoreService extends Service {
     private static final long TICK_MS = 30_000L;
     private static final long SYNC_INTERVAL_MS = 180_000L; // 3 min
 
-    private static final int[] LOUD_STREAMS = {
-            AudioManager.STREAM_RING,
-            AudioManager.STREAM_NOTIFICATION,
-            AudioManager.STREAM_ALARM,
-            AudioManager.STREAM_VOICE_CALL,
-            AudioManager.STREAM_MUSIC,
-            AudioManager.STREAM_SYSTEM,
-            AudioManager.STREAM_DTMF
-    };
-
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long lastCloudSyncAt = 0L;
     /** Newest fix this service asked for itself; last-known locations stay null on a phone
@@ -296,28 +286,13 @@ public final class AbueloCoreService extends Service {
             } catch (RuntimeException ignored) {}
         }
 
-        // 2. Volume or Automatic Church/Doctor Vibration Mode
-        if (audio != null) {
-            if (AbueloStore.isTemporaryQuietActive(c)) {
-                if (audio.getRingerMode() != AudioManager.RINGER_MODE_VIBRATE) {
-                    try {
-                        audio.setRingerMode(AudioManager.RINGER_MODE_VIBRATE);
-                    } catch (RuntimeException ignored) {}
-                }
-            } else {
-                if (audio.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) {
-                    try {
-                        audio.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
-                    } catch (RuntimeException ignored) {}
-                }
-                for (int stream : LOUD_STREAMS) {
-                    int max = audio.getStreamMaxVolume(stream);
-                    if (audio.getStreamVolume(stream) < max) {
-                        try {
-                            audio.setStreamVolume(stream, max, 0);
-                        } catch (RuntimeException ignored) {}
-                    }
-                }
+        // 2. Automatic Church/Doctor vibration mode. Outside those zones the elder keeps
+        // full manual control of the physical volume buttons and the on-screen slider.
+        if (audio != null && AbueloStore.isTemporaryQuietActive(c)) {
+            if (audio.getRingerMode() != AudioManager.RINGER_MODE_VIBRATE) {
+                try {
+                    audio.setRingerMode(AudioManager.RINGER_MODE_VIBRATE);
+                } catch (RuntimeException ignored) {}
             }
         }
 

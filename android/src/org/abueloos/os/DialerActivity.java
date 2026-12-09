@@ -16,9 +16,6 @@ import java.util.List;
  */
 public final class DialerActivity extends Activity {
     private static final int PAGE_SIZE = 4;
-    private static final String[] DIGIT_NAMES = {
-            "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"
-    };
 
     private LinearLayout root;
     private int page = 0;
@@ -198,10 +195,6 @@ public final class DialerActivity extends Activity {
             render();
         } else {
             dialed.append(key);
-            int d = key.charAt(0) - '0';
-            if (d >= 0 && d <= 9) {
-                VoiceSpeaker.speak(this, DIGIT_NAMES[d]);
-            }
             render();
         }
     }

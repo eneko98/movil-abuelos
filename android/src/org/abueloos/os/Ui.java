@@ -275,20 +275,11 @@ public final class Ui {
     }
 
     /**
-     * Swallows accidental physical side volume-button presses so the elder can never lower volume
-     * or trigger Android's floating volume slider / mute-bell popup.
+     * Volume keys are handled by Android itself now. Kept as a no-op so the call sites
+     * in the full-screen activities do not need to change, but the elder can use the
+     * physical volume buttons (and the on-screen slider) normally.
      */
     public static boolean blockVolumeKeys(Context c, android.view.KeyEvent event) {
-        if (event == null) return false;
-        int code = event.getKeyCode();
-        if (code == android.view.KeyEvent.KEYCODE_VOLUME_DOWN
-                || code == android.view.KeyEvent.KEYCODE_VOLUME_MUTE
-                || code == android.view.KeyEvent.KEYCODE_VOLUME_UP) {
-            if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
-                AbueloCoreService.enforceSafeState(c, "hardware_vol_key");
-            }
-            return true;
-        }
         return false;
     }
 }
