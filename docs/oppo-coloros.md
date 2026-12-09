@@ -18,6 +18,9 @@ como *Device Owner*, lanzador y teléfono predeterminados.
   También se desactivó el salvapantallas automático de fotos al cargar.
 - **AYUDA** es una barra roja fija a pantalla completa; siempre llama al primer contacto.
 - **Cuatro caras** de llamada rápida en el inicio (antes tres).
+- **Rediseño del inicio**: foto grande arriba, 4 caras debajo y los 6 botones en una
+  cuadrícula de 3x2; AYUDA sigue abajo a todo lo ancho. La foto se elige desde el panel
+  familiar y se guarda como URI persistente de la galería.
 - Facebook deja de ocultarse y las apps están permitidas dentro del kiosco.
 - Editor local de las **4 caras de llamada** en el panel familiar.
 - Interruptores en el panel familiar para ocultar WhatsApp, Chrome, YouTube, Facebook
@@ -86,6 +89,9 @@ ABUELOOS_APK=$PWD/android/abueloos-testkey.apk bash scripts/provision_phone.sh
 - [x] Wi-Fi conectado y hora sincronizada; ADB reautorizado tras el reinicio.
 - [x] Cuatro favoritos configurados: Eneko (695551819), Maitane (611418508),
       Yolanda (657726844) y Fausto (629444123). Perfil “Ines”.
+- [x] Rediseño probado con una foto de la galería: se ve arriba y los botones 3x2 siguen
+      funcionando. La foto de prueba se borró después.
+- [ ] Elegir en el móvil nuevo la foto real de los perros desde el panel familiar.
 - [ ] Confirmar con la familia si el número de Fausto es el móvil o el fijo.
 - [ ] Las caras ya están puestas; solo falta confirmar el número de Fausto.
 - [ ] WhatsApp y Facebook piden iniciar sesión de nuevo tras el reset.

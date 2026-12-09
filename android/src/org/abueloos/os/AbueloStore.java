@@ -195,6 +195,15 @@ public final class AbueloStore {
         prefs(c).edit().putBoolean("tile_" + key, enabled).apply();
     }
 
+    /** Foto elegida por la familia para la parte superior del inicio (galería normal). */
+    public static String homePhotoUri(Context c) {
+        return prefs(c).getString("home_photo_uri", "");
+    }
+
+    public static void setHomePhotoUri(Context c, String uri) {
+        prefs(c).edit().putString("home_photo_uri", uri == null ? "" : uri).apply();
+    }
+
     public static String supabaseUrl(Context c) {
         return prefs(c).getString("supabase_url", "");
     }

@@ -8,7 +8,10 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Insets;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -33,6 +36,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.io.InputStream;
 
 /**
  * Ultra-simple, 100% FIXED (ZERO SCROLL) Home Screen for grandparents born in the 1940s:
@@ -44,7 +48,7 @@ import java.util.Locale;
 public class HomeActivity extends Activity {
     static final String EXTRA_SPLASH = "abuelo_splash";
     private static final String TAG = "AbueloOS";
-    private static final int COLUMNS = 2;
+    private static final int COLUMNS = 3;
     private static final long LAUNCH_DEBOUNCE_MS = 900L;
     private static final long FAMILY_HOLD_MS = 4000L;
     private static final long MESSAGE_MS = 4500L;
@@ -277,11 +281,17 @@ public class HomeActivity extends Activity {
         refreshFastingBanner();
         refreshNoticeBanner();
 
-        // 1. Top 4 Speed-Dial Family Faces Row (Raku-Raku direct keys)
+        // 1. Foto elegida por la familia (perros, casa...) en la parte superior.
+        int gap = Ui.dp(this, 6);
+        LinearLayout.LayoutParams photoLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 200));
+        photoLp.setMargins(gap, gap, gap, 0);
+        dynamicArea.addView(buildHomePhoto(), photoLp);
+
+        // 2. Top 4 Speed-Dial Family Faces Row (Raku-Raku direct keys)
         List<AbueloStore.ContactItem> contacts = AbueloStore.contacts(this);
         LinearLayout facesRow = new LinearLayout(this);
         facesRow.setOrientation(LinearLayout.HORIZONTAL);
-        int gap = Ui.dp(this, 6);
         int count = Math.min(4, contacts.size());
         for (int i = 0; i < count; i++) {
             final AbueloStore.ContactItem contact = contacts.get(i);
@@ -314,14 +324,17 @@ public class HomeActivity extends Activity {
             lp.setMargins(gap, gap, gap, gap);
             row.addView(tv, lp);
         }
-        // Keep the last row balanced when the number of tiles is odd:
-        // an invisible spacer occupies the empty half instead of stretching a lone tile.
-        if (row != null && row.getChildCount() == 1) {
-            View spacer = new View(this);
-            LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
-                    0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
-            sp.setMargins(gap, gap, gap, gap);
-            row.addView(spacer, sp);
+        // Keep the last row balanced when the number of tiles is not a multiple of 3:
+        // invisible spacers occupy the empty columns instead of stretching the remaining tile.
+        if (row != null) {
+            int missing = COLUMNS - row.getChildCount();
+            for (int i = 0; i < missing; i++) {
+                View spacer = new View(this);
+                LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
+                        0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+                sp.setMargins(gap, gap, gap, gap);
+                row.addView(spacer, sp);
+            }
         }
         dynamicArea.addView(grid, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -333,6 +346,68 @@ public class HomeActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         sosLp.setMargins(sosGap, sosGap, sosGap, sosGap);
         dynamicArea.addView(buildSosBar(), sosLp);
+    }
+
+    private FrameLayout buildHomePhoto() {
+        FrameLayout box = new FrameLayout(this);
+        box.setBackground(Ui.rounded(this, R.color.band, 18));
+        box.setClipToOutline(true);
+
+        ImageView photo = new ImageView(this);
+        photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        photo.setContentDescription("Foto de la familia");
+        box.addView(photo, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        TextView hint = Ui.text(this, "🖼️  Elige la foto de los perros\nen el panel familiar",
+                18, R.color.band_accent, Ui.WEIGHT_HEAVY);
+        hint.setGravity(Gravity.CENTER);
+        hint.setMaxLines(2);
+        box.addView(hint, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        loadHomePhoto(photo, hint);
+        return box;
+    }
+
+    private void loadHomePhoto(ImageView photo, TextView hint) {
+        String raw = AbueloStore.homePhotoUri(this);
+        if (raw.isEmpty()) {
+            photo.setVisibility(View.GONE);
+            hint.setVisibility(View.VISIBLE);
+            return;
+        }
+        try {
+            Uri uri = Uri.parse(raw);
+            int targetWidth = getResources().getDisplayMetrics().widthPixels;
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in != null) BitmapFactory.decodeStream(in, null, bounds);
+            }
+            int sample = 1;
+            if (bounds.outWidth > 0) {
+                while (bounds.outWidth / (sample * 2) >= targetWidth) sample *= 2;
+            }
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            Bitmap bmp;
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                bmp = in == null ? null : BitmapFactory.decodeStream(in, null, opts);
+            }
+            if (bmp != null) {
+                photo.setImageBitmap(bmp);
+                photo.setVisibility(View.VISIBLE);
+                hint.setVisibility(View.GONE);
+            } else {
+                photo.setVisibility(View.GONE);
+                hint.setVisibility(View.VISIBLE);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "No se pudo cargar la foto de inicio", e);
+            photo.setVisibility(View.GONE);
+            hint.setVisibility(View.VISIBLE);
+        }
     }
 
     private TextView buildSosBar() {

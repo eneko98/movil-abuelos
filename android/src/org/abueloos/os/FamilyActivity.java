@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Insets;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -35,6 +36,7 @@ import java.util.Locale;
  */
 public class FamilyActivity extends Activity {
     private static final String TAG = "AbueloFamilyAdmin";
+    private static final int REQ_HOME_PHOTO = 202;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -121,6 +123,15 @@ public class FamilyActivity extends Activity {
             String phone = contact == null || contact.phone.isEmpty() ? "sin número" : contact.phone;
             addBtn(col, "Cara " + (i + 1) + ": " + name + " · " + phone,
                     () -> editContact(slot));
+        }
+
+        addBtn(col, "🖼️ Elegir foto de inicio (galería)", this::pickHomePhoto);
+        if (!AbueloStore.homePhotoUri(this).isEmpty()) {
+            addBtn(col, "🗑️ Quitar foto de inicio", () -> {
+                AbueloStore.setHomePhotoUri(this, "");
+                toast("Foto de inicio quitada");
+                render();
+            });
         }
 
         // Modular screen toggles & Default Dialer role
@@ -275,6 +286,35 @@ public class FamilyActivity extends Activity {
                 })
                 .setNegativeButton("Cancelar", null)
                 .show();
+    }
+
+    private void pickHomePhoto() {
+        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        pick.addCategory(Intent.CATEGORY_OPENABLE);
+        pick.setType("image/*");
+        pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        try {
+            startActivityForResult(pick, REQ_HOME_PHOTO);
+        } catch (ActivityNotFoundException e) {
+            toast("No hay ninguna galería para elegir la foto.");
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_HOME_PHOTO) return;
+        if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            try {
+                getContentResolver().takePersistableUriPermission(
+                        uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (RuntimeException ignored) {}
+            AbueloStore.setHomePhotoUri(this, uri.toString());
+            toast("Foto de inicio guardada");
+        }
+        render();
     }
 
     private TextView sectionHeader(String title) {

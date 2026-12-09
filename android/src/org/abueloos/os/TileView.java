@@ -52,10 +52,10 @@ final class TileView extends LinearLayout {
         illustration.setPadding(imgPad, imgPad, imgPad, imgPad);
         addView(illustration, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f));
 
-        TextView pill = Ui.text(c, label, 24, R.color.on_band, Ui.WEIGHT_HEAVY);
+        TextView pill = Ui.text(c, label, 20, R.color.on_band, Ui.WEIGHT_HEAVY);
         pill.setGravity(Gravity.CENTER);
         pill.setMaxLines(1);
-        pill.setAutoSizeTextTypeUniformWithConfiguration(16, 24, 1, TypedValue.COMPLEX_UNIT_DIP);
+        pill.setAutoSizeTextTypeUniformWithConfiguration(11, 20, 1, TypedValue.COMPLEX_UNIT_DIP);
         pill.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
         GradientDrawable pillBg = new GradientDrawable();
