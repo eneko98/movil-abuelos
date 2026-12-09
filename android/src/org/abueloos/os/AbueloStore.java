@@ -297,7 +297,7 @@ public final class AbueloStore {
                             o.optString("phone", ""),
                             o.optString("photoPath", ""),
                             o.optInt("colorHex", 0xFF1D4ED8),
-                            o.optBoolean("speedDial", i < 3),
+                            o.optBoolean("speedDial", i < 4),
                             o.optBoolean("autoAnswer", false)
                     ));
                 }
@@ -307,6 +307,7 @@ public final class AbueloStore {
             list.add(new ContactItem("1", "Hijos", "Familia", "", "", 0xFF1D4ED8, true, false));
             list.add(new ContactItem("2", "Nietos", "Familia", "", "", 0xFF047857, true, false));
             list.add(new ContactItem("3", "Casa", "Familia", "", "", 0xFFB45309, true, false));
+            list.add(new ContactItem("4", "Familia", "Familia", "", "", 0xFFBE123C, true, false));
         }
         return list;
     }

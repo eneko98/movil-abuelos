@@ -41,6 +41,8 @@
     <color name="facebook_blue_dark">#0C4FA8</color>
     <color name="gallery_teal">#0F766E</color>
     <color name="gallery_teal_dark">#134E4A</color>
+    <color name="contacts_indigo">#4338CA</color>
+    <color name="contacts_indigo_dark">#312E81</color>
 
     <color name="warn_bg">#FEF08A</color>
     <color name="warn_border">#CA8A04</color>

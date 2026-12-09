@@ -14,8 +14,8 @@ import android.window.OnBackInvokedDispatcher;
 import java.util.List;
 
 /**
- * Second zero-scroll screen with the rest of the everyday apps (Chrome, YouTube, Facebook,
- * radio and bank). Keeping them here lets the six home keys stay big enough for shaky hands.
+ * Second zero-scroll screen with the rest of the everyday apps (Chrome, YouTube, Facebook
+ * and bank). Keeping them here lets the six home keys stay big enough for shaky hands.
  */
 public final class MoreAppsActivity extends Activity {
     private static final String TAG = "AbueloMoreApps";
@@ -61,13 +61,6 @@ public final class MoreAppsActivity extends Activity {
                         0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
                 lp.setMargins(gap, gap, gap, gap);
                 row.addView(view, lp);
-            }
-            if (row != null && row.getChildCount() == 1) {
-                android.view.View spacer = new android.view.View(this);
-                LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
-                        0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
-                sp.setMargins(gap, gap, gap, gap);
-                row.addView(spacer, sp);
             }
             root.addView(grid, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));

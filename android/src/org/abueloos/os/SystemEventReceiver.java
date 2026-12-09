@@ -4,8 +4,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-import java.util.Calendar;
-
 /**
  * Starts AbueloCoreService on boot, triggers exact medication alarms,
  * and opens the live Family Photo Frame when plugged into the bedside charger during daytime.
@@ -38,17 +36,6 @@ public final class SystemEventReceiver extends BroadcastReceiver {
                     .putExtra(ReminderActivity.EXTRA_LOUD_ALARM, true)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             context.startActivity(ui);
-        } else if (Intent.ACTION_POWER_CONNECTED.equals(action)) {
-            // Daytime bedside charging photo frame (08:30 to 22:00 only, never disturbs sleep)
-            int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-            if (hour >= 9 && hour < 22) {
-                Intent frame = new Intent(context, PhotosActivity.class)
-                        .putExtra(PhotosActivity.EXTRA_SLIDESHOW, true)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                try {
-                    context.startActivity(frame);
-                } catch (RuntimeException ignored) {}
-            }
         }
     }
 }

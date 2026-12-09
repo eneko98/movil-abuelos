@@ -6,16 +6,25 @@ como *Device Owner*, lanzador y teléfono predeterminados.
 ## Lo que se añadió al fork
 
 - Botones grandes para **Chrome, YouTube, Facebook y Galería**.
-  Para que los seis botones principales no se hagan pequeños, Chrome/YouTube/Facebook/RADIO
+  Para que los seis botones principales no se hagan pequeños, Chrome/YouTube/Facebook
   viven en una segunda pantalla **MÁS APPS**; Galería y WhatsApp están en el inicio.
+- **CONTACTOS** abre directamente la pestaña de contactos del teléfono, no el marcador
+  (así no pregunta si quieres cambiar de app de llamada).
+- **CÁMARA** abre la cámara normal del móvil, no la cámara simplificada de AbueloOS.
+- Se quitó el botón **FOTOS** (visor propio) y el botón **RADIO**; se usa la galería normal.
+  También se desactivó el salvapantallas automático de fotos al cargar.
 - **AYUDA** es una barra roja fija a pantalla completa; siempre llama al primer contacto.
-- Facebook deja de ocultarse y las cuatro apps están permitidas dentro del kiosco.
-- Editor local de las **3 caras de llamada** en el panel familiar (antes solo se podían
-  configurar desde la nube).
-- Interruptores en el panel familiar para ocultar WhatsApp, Chrome, YouTube, Facebook,
-  Galería, Radio y Banco.
+- **Cuatro caras** de llamada rápida en el inicio (antes tres).
+- Facebook deja de ocultarse y las apps están permitidas dentro del kiosco.
+- Editor local de las **4 caras de llamada** en el panel familiar.
+- Interruptores en el panel familiar para ocultar WhatsApp, Chrome, YouTube, Facebook
+  y Galería.
+- Al activar Device Owner se conceden también los permisos de la cámara y contactos
+  del sistema, para que no salgan diálogos al pulsar sus botones.
 - Las políticas de Device Owner se aplican en un hilo aparte: en este OPPO el bucle de
   ~40 llamadas al `DevicePolicyManager` provocaba un ANR y el móvil se quedaba en gris.
+- Tras reiniciar se reintenta el kiosco hasta que ColorOS termina de aplicar la lista
+  de paquetes permitidos.
 - El script de aprovisionamiento acepta `ABUELOOS_APK` y restaura Facebook desde
   `vendor/facebook/` si sus APK se guardaron antes del reset.
 
@@ -65,16 +74,19 @@ ABUELOOS_APK=$PWD/android/abueloos-testkey.apk bash scripts/provision_phone.sh
 - [x] AbueloOS es HOME y DIALER; Chrome es el navegador por defecto.
 - [x] Kiosco `LOCKED`: Ajustes no se abre, Recientes no hace nada y la cortinilla
       de notificaciones no baja.
-- [x] Chrome, YouTube, Facebook, WhatsApp y Galería abren desde sus botones dentro del
-      kiosco, y el botón Inicio vuelve a AbueloOS.
+- [x] Chrome, YouTube, Facebook, WhatsApp, Contactos, Cámara y Galería abren desde sus
+      botones dentro del kiosco, y el botón Inicio vuelve a AbueloOS.
+- [x] Cámara abre la app normal del sistema y Contactos abre la pestaña de contactos.
 - [x] Tras reiniciar, AbueloOS arranca solo y el kiosco se reactiva (con reintentos si
       ColorOS tarda en aplicar la lista de paquetes permitidos).
 - [x] Wi-Fi conectado y hora sincronizada; ADB reautorizado tras el reinicio.
-- [x] Contacto 1 configurado como Eneko (695551819) y perfil “Ines”.
-- [ ] Las caras 2 y 3 siguen sin número: se configuran desde el panel familiar.
+- [x] Cuatro favoritos configurados: Eneko (695551819), Maitane (611418508),
+      Yolanda (657726844) y Fausto (629444123). Perfil “Ines”.
+- [ ] Confirmar con la familia si el número de Fausto es el móvil o el fijo.
+- [ ] Las caras ya están puestas; solo falta confirmar el número de Fausto.
 - [ ] WhatsApp y Facebook piden iniciar sesión de nuevo tras el reset.
 - [ ] La nube familiar (Supabase) no se ha configurado; el móvil funciona sin ella.
-- [ ] La hora se ajustó por ADB; sin Wi-Fi, Android no la sincroniza solo.
+- [ ] La hora se ajustó por ADB y con Wi-Fi; sin red, el reloj no se sincroniza solo.
 
 ## Copia de seguridad del móvil viejo
 

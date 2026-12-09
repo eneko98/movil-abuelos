@@ -114,7 +114,7 @@ public class FamilyActivity extends Activity {
         // writes the same contacts_json that the cloud sync uses, so it works offline.
         col.addView(sectionHeader("1b. Caras de llamada rápida:"));
         List<AbueloStore.ContactItem> speedContacts = AbueloStore.contacts(this);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             final int slot = i;
             AbueloStore.ContactItem contact = i < speedContacts.size() ? speedContacts.get(i) : null;
             String name = contact == null ? "" : contact.name;
@@ -137,12 +137,6 @@ public class FamilyActivity extends Activity {
         boolean bankOn = AbueloStore.isTileEnabled(this, "bank", false);
         addBtn(col, (bankOn ? "✅ " : "⬜ ") + "Mostrar botón MI BANCO en MÁS APPS", () -> {
             AbueloStore.setTileEnabled(this, "bank", !bankOn);
-            render();
-        });
-
-        boolean radioOn = AbueloStore.isTileEnabled(this, "radio", true);
-        addBtn(col, (radioOn ? "✅ " : "⬜ ") + "Mostrar botón RADIO en MÁS APPS", () -> {
-            AbueloStore.setTileEnabled(this, "radio", !radioOn);
             render();
         });
 

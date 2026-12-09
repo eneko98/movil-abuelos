@@ -2,6 +2,8 @@ package org.abueloos.os;
 
 import android.content.Context;
 import android.content.Intent;
+import android.provider.ContactsContract;
+import android.provider.MediaStore;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +39,23 @@ final class Tile {
     static final String GALLERY_COLOROS = "com.coloros.gallery3d";
     static final String GALLERY_GOOGLE = "com.google.android.apps.photos";
 
+    /** The contacts app differs between AOSP, ColorOS and Google editions. */
+    static final String[] CONTACTS_PACKAGES = {
+            "com.android.contacts",
+            "com.coloros.contacts",
+            "com.oppo.contacts",
+            "com.google.android.contacts"
+    };
+
+    /** Same for the stock camera: ColorOS, AOSP and Google names. */
+    static final String[] CAMERA_PACKAGES = {
+            "com.oppo.camera",
+            "com.coloros.camera",
+            "com.android.camera",
+            "com.android.camera2",
+            "com.google.android.GoogleCamera"
+    };
+
     static boolean isInstalled(Context c, String pkg) {
         try {
             c.getPackageManager().getPackageInfo(pkg, 0);
@@ -46,18 +65,27 @@ final class Tile {
         }
     }
 
+    private static boolean anyInstalled(Context c, String[] packages) {
+        for (String pkg : packages) {
+            if (isInstalled(c, pkg)) return true;
+        }
+        return false;
+    }
+
     /**
-     * The six big keys that fit on the home screen without shrinking them. Everything else
-     * (Chrome, YouTube, Facebook, radio, bank) lives one tap away in MÁS APPS.
+     * The six big keys that fit on the home screen without shrinking them.
+     * Chrome, YouTube, Facebook and bank live one tap away in MÁS APPS.
      */
     static List<Tile> homeTiles(Context c) {
         List<Tile> list = new ArrayList<>();
         list.add(new Tile("phone", R.string.tile_phone, R.drawable.nb_tile_phone,
                 R.color.call_green, R.color.call_green_dark, DialerActivity.class));
-        list.add(new Tile("photos", R.string.tile_photos, R.drawable.nb_tile_photos,
-                R.color.photos_blue, R.color.photos_blue_dark, PhotosActivity.class));
-        list.add(new Tile("camera", R.string.tile_camera, R.drawable.nb_tile_camera,
-                R.color.camera_slate, R.color.camera_slate_dark, SimpleCameraActivity.class));
+
+        if (anyInstalled(c, CONTACTS_PACKAGES)) {
+            list.add(new Tile("contacts", R.string.tile_contacts, 0,
+                    R.color.contacts_indigo, R.color.contacts_indigo_dark, null,
+                    CONTACTS_PACKAGES));
+        }
 
         // WhatsApp is on by default whenever it is installed; the family can hide it.
         // iconRes 0: TileView shows the icon of the installed app, so it never looks like LLAMAR.
@@ -71,6 +99,12 @@ final class Tile {
             list.add(new Tile("gallery", R.string.tile_gallery, 0,
                     R.color.gallery_teal, R.color.gallery_teal_dark, null,
                     GALLERY_COLOROS, GALLERY_GOOGLE));
+        }
+
+        if (anyInstalled(c, CAMERA_PACKAGES)) {
+            list.add(new Tile("camera", R.string.tile_camera, 0,
+                    R.color.camera_slate, R.color.camera_slate_dark, null,
+                    CAMERA_PACKAGES));
         }
 
         list.add(new Tile("more", R.string.tile_more, R.drawable.ic_more_apps,
@@ -93,10 +127,6 @@ final class Tile {
             list.add(new Tile("facebook", R.string.tile_facebook, 0,
                     R.color.facebook_blue, R.color.facebook_blue_dark, null, FACEBOOK));
         }
-        if (AbueloStore.isTileEnabled(c, "radio", true)) {
-            list.add(new Tile("radio", R.string.tile_radio, R.drawable.nb_tile_radio,
-                    R.color.radio_warm, R.color.radio_warm_dark, RadioActivity.class));
-        }
         if (AbueloStore.isTileEnabled(c, "bank", false)) {
             list.add(new Tile("bank", R.string.tile_bank, R.drawable.nb_tile_bank,
                     R.color.bank_navy, R.color.bank_navy_dark, null,
@@ -110,6 +140,18 @@ final class Tile {
     Intent launchIntent(Context c) {
         if (internalActivity != null) {
             return new Intent(c, internalActivity);
+        }
+        // Open the contacts TAB (not the dialer tab) and avoid the "change default dialer"
+        // prompt that the AOSP/ColorOS phone app shows when launched as a normal app.
+        if ("contacts".equals(key)) {
+            Intent i = new Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI);
+            if (i.resolveActivity(c.getPackageManager()) != null) return i;
+            Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CONTACTS);
+            if (main.resolveActivity(c.getPackageManager()) != null) return main;
+        }
+        if ("camera".equals(key)) {
+            Intent i = new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA);
+            if (i.resolveActivity(c.getPackageManager()) != null) return i;
         }
         for (String pkg : externalPackages) {
             Intent i = c.getPackageManager().getLaunchIntentForPackage(pkg);

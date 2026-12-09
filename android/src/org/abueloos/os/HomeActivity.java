@@ -38,8 +38,8 @@ import java.util.Locale;
  * Ultra-simple, 100% FIXED (ZERO SCROLL) Home Screen for grandparents born in the 1940s:
  * - Clean night band (Clock + Date + Battery)
  * - Fasting Lab Alert banner ONLY on days with a scheduled blood test (hidden otherwise)
- * - Direct 3-face row [1] [2] [3] for 1-tap calling to closest family
- * - huge fixed tiles (Teléfono, Fotos, Cámara y Lupa, Radio, WhatsApp / Banco)
+ * - Direct 4-face row for 1-tap calling to closest family
+ * - huge fixed tiles (Teléfono, Contactos, WhatsApp, Galería, Cámara y Más apps)
  */
 public class HomeActivity extends Activity {
     static final String EXTRA_SPLASH = "abuelo_splash";
@@ -277,16 +277,16 @@ public class HomeActivity extends Activity {
         refreshFastingBanner();
         refreshNoticeBanner();
 
-        // 1. Top 3 Speed-Dial Family Faces Row ([1] [2] [3] Raku-Raku direct keys)
+        // 1. Top 4 Speed-Dial Family Faces Row (Raku-Raku direct keys)
         List<AbueloStore.ContactItem> contacts = AbueloStore.contacts(this);
         LinearLayout facesRow = new LinearLayout(this);
         facesRow.setOrientation(LinearLayout.HORIZONTAL);
         int gap = Ui.dp(this, 6);
-        int count = Math.min(3, contacts.size());
+        int count = Math.min(4, contacts.size());
         for (int i = 0; i < count; i++) {
             final AbueloStore.ContactItem contact = contacts.get(i);
             final int slotNumber = i + 1;
-            LinearLayout card = buildSpeedDialCard(contact, slotNumber);
+            LinearLayout card = buildSpeedDialCard(contact, slotNumber, count);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
             lp.setMargins(gap, gap, gap, gap);
@@ -357,25 +357,31 @@ public class HomeActivity extends Activity {
         }
     }
 
-    private LinearLayout buildSpeedDialCard(AbueloStore.ContactItem c, int num) {
+    private LinearLayout buildSpeedDialCard(AbueloStore.ContactItem c, int num, int faceCount) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
-        int pad = Ui.dp(this, 8);
+        int pad = Ui.dp(this, 6);
         box.setPadding(pad, pad, pad, pad);
 
+        int avatarSize = faceCount >= 4 ? 54 : 66;
         ImageView avatar = new ImageView(this);
-        avatar.setImageDrawable(Ui.avatarDrawableForName(this, c.name, c.photoPath, c.initials(), c.colorHex, 66));
-        box.addView(avatar, new LinearLayout.LayoutParams(Ui.dp(this, 66), Ui.dp(this, 66)));
+        avatar.setImageDrawable(Ui.avatarDrawableForName(this, c.name, c.photoPath,
+                c.initials(), c.colorHex, avatarSize));
+        box.addView(avatar, new LinearLayout.LayoutParams(
+                Ui.dp(this, avatarSize), Ui.dp(this, avatarSize)));
 
         String shortName = c.name == null ? "" : c.name.trim();
         shortName = shortName.replaceFirst("(?i)^(hija|hijo|nieto|nieta|abuelo|abuela|tío|tía)\\s+", "");
-        TextView label = Ui.text(this, num + " · " + shortName, 20, R.color.ink, Ui.WEIGHT_HEAVY);
+        TextView label = Ui.text(this, num + " · " + shortName, faceCount >= 4 ? 18 : 20,
+                R.color.ink, Ui.WEIGHT_HEAVY);
         label.setMaxLines(1);
         label.setGravity(Gravity.CENTER);
+        label.setAutoSizeTextTypeUniformWithConfiguration(11, faceCount >= 4 ? 18 : 20, 1,
+                TypedValue.COMPLEX_UNIT_DIP);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        tlp.topMargin = Ui.dp(this, 4);
+        tlp.topMargin = Ui.dp(this, 3);
         box.addView(label, tlp);
 
         Ui.stylePhysicalKey(box, getColor(R.color.card), c.colorHex, 22f, () -> {

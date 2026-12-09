@@ -67,6 +67,16 @@ public final class AbueloDeviceAdminReceiver extends DeviceAdminReceiver {
             "com.coloros.gallery3d",
             "com.google.android.apps.photos",
             "com.android.gallery3d",
+            // Stock contacts and camera apps (names differ by ROM).
+            "com.android.contacts",
+            "com.coloros.contacts",
+            "com.oppo.contacts",
+            "com.google.android.contacts",
+            "com.oppo.camera",
+            "com.coloros.camera",
+            "com.android.camera",
+            "com.android.camera2",
+            "com.google.android.GoogleCamera",
             "es.lacaixa.mobile.android.newwapicon",
             "com.bbva.bbvacontigo",
             "es.bancosantander.apps",
@@ -153,6 +163,43 @@ public final class AbueloDeviceAdminReceiver extends DeviceAdminReceiver {
                     dpm.setPermissionGrantState(admin, pkg, perm,
                             DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
                 } catch (RuntimeException ignored) {}
+            }
+
+            // 3b. Stock camera/contacts are separate packages; grant their runtime permissions
+            // too so the first tap on CÁMARA/CONTACTOS does not show a system permission dialog.
+            String[] cameraPermissions = {
+                    Manifest.permission.CAMERA,
+                    Manifest.permission.RECORD_AUDIO,
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.READ_PHONE_STATE,
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+            };
+            String[] cameraPackages = {
+                    "com.oppo.camera", "com.coloros.camera", "com.android.camera",
+                    "com.android.camera2", "com.google.android.GoogleCamera"
+            };
+            for (String camera : cameraPackages) {
+                for (String perm : cameraPermissions) {
+                    try {
+                        dpm.setPermissionGrantState(admin, camera, perm,
+                                DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
+                    } catch (RuntimeException ignored) {}
+                }
+            }
+            String[] contactsPackages = {
+                    "com.android.contacts", "com.coloros.contacts",
+                    "com.oppo.contacts", "com.google.android.contacts"
+            };
+            for (String contacts : contactsPackages) {
+                for (String perm : new String[]{Manifest.permission.READ_CONTACTS,
+                        Manifest.permission.WRITE_CONTACTS}) {
+                    try {
+                        dpm.setPermissionGrantState(admin, contacts, perm,
+                                DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
+                    } catch (RuntimeException ignored) {}
+                }
             }
 
             // 4. Clear any hard install block during USB provisioning & apply safe OS restrictions
