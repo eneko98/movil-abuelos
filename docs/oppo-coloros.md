@@ -90,8 +90,9 @@ ABUELOOS_APK=$PWD/android/abueloos-testkey.apk bash scripts/provision_phone.sh
 - [ ] Las caras ya están puestas; solo falta confirmar el número de Fausto.
 - [ ] WhatsApp y Facebook piden iniciar sesión de nuevo tras el reset.
 - [ ] YouTube del móvil viejo es la versión de sistema 14.49.51 (2021) y pide actualizar.
-      Se deja para el móvil nuevo: actualizarlo antes de aprovisionar o desde Play Store
-      en el panel familiar, con cuenta Google.
+      Se deja para el móvil nuevo: después de aprovisionar, entrar al panel familiar,
+      abrir Play Store con la cuenta Google y actualizar YouTube (un reset borraría la
+      actualización y volvería a la versión de sistema).
 - [ ] La nube familiar (Supabase) no se ha configurado; el móvil funciona sin ella.
 - [ ] La hora se ajustó por ADB y con Wi-Fi; sin red, el reloj no se sincroniza solo.
 
